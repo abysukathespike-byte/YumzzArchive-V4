@@ -3915,6 +3915,7 @@ window.spPlayTrack=function(i){
   spAudio.play().catch(()=>{ spStop(); showToast('Preview tidak bisa diputar','error'); });
   const row=gid('sp-tr-'+i); if(row){ row.classList.add('on'); row.querySelector('button i').className='fa-solid fa-pause'; }
 };
+const FZ_KEY_B64='ZmNzX2xpdmVfOWQ1MzUxY2Q3MmJjN2JlOTcwZWMwMWI0NWI4Yzk0MDVkOTYzYjI4Yg==';
 window.spLookup=async function(q){
   if(spLoading) return; q=String(q||'').trim(); if(!q) return;
   const box=gid('sp-card'); box.style.display='block'; spStop();
@@ -3922,10 +3923,30 @@ window.spLookup=async function(q){
   spLoading=true;
   try{
     const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),15000);
-    const r=await fetch(SP_API+'?url='+encodeURIComponent(q),{signal:ctl.signal}); clearTimeout(to);
-    const j=await r.json().catch(()=>null);
-    if(!j||!j.status) throw new Error((j&&j.error)||'Gagal memuat data Spotify');
-    spData=j.data; spRender();
+    const getJ=async(u,h)=>{ const r=await fetch(u,{signal:ctl.signal,headers:h||{}}); return r.json().catch(()=>null); };
+    let d=null;
+    // Metode 1: langsung dari judul (NexaDev)
+    try{
+      const j1=await getJ('https://api.nexadev.my.id/api/spotifyplay?q='+encodeURIComponent(q));
+      if(j1&&j1.status&&j1.data&&j1.data.mp3_url){
+        const x=j1.data;
+        d={title:x.title,subtitle:x.artist+(x.album?' · '+x.album:''),artists:[{name:x.artist}],cover:x.cover,url:x.spotify_url,audioPreview:x.mp3_url,
+           tracks:[{title:x.title,subtitle:x.artist,audioPreview:x.mp3_url,cover:x.cover}]};
+      }
+    }catch(e){}
+    // Metode 2: cari di Fazzcode, ambil url Spotify teratas, lanjut ke NexaDev
+    if(!d){
+      const j2=await getJ('https://v1.fazzcode.eu.cc/api/spotify?q='+encodeURIComponent(q),{Authorization:'Bearer '+atob(FZ_KEY_B64)});
+      const top=j2&&Array.isArray(j2.result)&&j2.result[0];
+      if(!top||!top.url) throw new Error('Lagu tidak ditemukan');
+      const j3=await getJ('https://api.nexadev.my.id/api/spotify?url='+encodeURIComponent(top.url));
+      if(!j3||!j3.status||!j3.data) throw new Error('Lagu tidak ditemukan');
+      const y=j3.data, au=y.url||y.preview, cv=y.thumbnail||top.thumb;
+      d={title:top.title,subtitle:top.artist,artists:[{name:top.artist}],cover:cv,url:top.url,audioPreview:au,
+         tracks:[{title:top.title,subtitle:top.artist,audioPreview:au,cover:cv}]};
+    }
+    clearTimeout(to);
+    spData=d; spRender(); spPlayTrack(0);
   }catch(e){
     const mixed=location.protocol==='https:'&&SP_API.startsWith('http:');
     box.innerHTML=`<div class="sp-msg"><i class="fa-brands fa-spotify" style="font-size:24px;color:#1db954;display:block;margin-bottom:8px"></i>${escapeHtml(e.name==='AbortError'?'Server Spotify terlalu lama merespons.':(mixed?'Browser memblokir alamat HTTP dari halaman HTTPS. Pakai API berbasis HTTPS.':(e.message==='Failed to fetch'?'Server Spotify tidak bisa dihubungi.':e.message)))}<br><button class="sp-x" style="width:auto;padding:0 14px;margin-top:10px" onclick="spClose()">Tutup</button></div>`;
