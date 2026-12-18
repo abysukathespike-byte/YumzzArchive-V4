@@ -3037,14 +3037,17 @@ const flatten = (p, v, out) => {
   else out.push([p, v]);
 };
 const rowsOf = async (path) => {
-  const out = []; const PAGE = 1000;
-  for (let from = 0; ; from += PAGE) {
-    let q = sb.from(T).select("path,value").order("path").range(from, from + PAGE - 1);
+  const out = []; const PAGE = 1000; let last = null;
+  for (;;) {
+    let q = sb.from(T).select("path,value").order("path").limit(PAGE);
     if (path) q = q.or(`path.eq."${path}",path.like."${esc(path)}/%"`);
+    if (last !== null) q = q.gt("path", last);
     const { data, error } = await q;
     if (error) throw error;
-    out.push(...(data || []));
-    if (!data || data.length < PAGE) break;
+    if (!data || !data.length) break;
+    out.push(...data);
+    last = data[data.length - 1].path;
+    if (data.length < PAGE) break;
   }
   return out;
 };
@@ -3915,7 +3918,6 @@ window.spPlayTrack=function(i){
   spAudio.play().catch(()=>{ spStop(); showToast('Preview tidak bisa diputar','error'); });
   const row=gid('sp-tr-'+i); if(row){ row.classList.add('on'); row.querySelector('button i').className='fa-solid fa-pause'; }
 };
-const FZ_KEY_B64='ZmNzX2xpdmVfOWQ1MzUxY2Q3MmJjN2JlOTcwZWMwMWI0NWI4Yzk0MDVkOTYzYjI4Yg==';
 window.spLookup=async function(q){
   if(spLoading) return; q=String(q||'').trim(); if(!q) return;
   const box=gid('sp-card'); box.style.display='block'; spStop();
@@ -3923,30 +3925,10 @@ window.spLookup=async function(q){
   spLoading=true;
   try{
     const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),15000);
-    const getJ=async(u,h)=>{ const r=await fetch(u,{signal:ctl.signal,headers:h||{}}); return r.json().catch(()=>null); };
-    let d=null;
-    // Metode 1: langsung dari judul (NexaDev)
-    try{
-      const j1=await getJ('https://api.nexadev.my.id/api/spotifyplay?q='+encodeURIComponent(q));
-      if(j1&&j1.status&&j1.data&&j1.data.mp3_url){
-        const x=j1.data;
-        d={title:x.title,subtitle:x.artist+(x.album?' · '+x.album:''),artists:[{name:x.artist}],cover:x.cover,url:x.spotify_url,audioPreview:x.mp3_url,
-           tracks:[{title:x.title,subtitle:x.artist,audioPreview:x.mp3_url,cover:x.cover}]};
-      }
-    }catch(e){}
-    // Metode 2: cari di Fazzcode, ambil url Spotify teratas, lanjut ke NexaDev
-    if(!d){
-      const j2=await getJ('https://v1.fazzcode.eu.cc/api/spotify?q='+encodeURIComponent(q),{Authorization:'Bearer '+atob(FZ_KEY_B64)});
-      const top=j2&&Array.isArray(j2.result)&&j2.result[0];
-      if(!top||!top.url) throw new Error('Lagu tidak ditemukan');
-      const j3=await getJ('https://api.nexadev.my.id/api/spotify?url='+encodeURIComponent(top.url));
-      if(!j3||!j3.status||!j3.data) throw new Error('Lagu tidak ditemukan');
-      const y=j3.data, au=y.url||y.preview, cv=y.thumbnail||top.thumb;
-      d={title:top.title,subtitle:top.artist,artists:[{name:top.artist}],cover:cv,url:top.url,audioPreview:au,
-         tracks:[{title:top.title,subtitle:top.artist,audioPreview:au,cover:cv}]};
-    }
-    clearTimeout(to);
-    spData=d; spRender(); spPlayTrack(0);
+    const r=await fetch(SP_API+'?url='+encodeURIComponent(q),{signal:ctl.signal}); clearTimeout(to);
+    const j=await r.json().catch(()=>null);
+    if(!j||!j.status) throw new Error((j&&j.error)||'Gagal memuat data Spotify');
+    spData=j.data; spRender();
   }catch(e){
     const mixed=location.protocol==='https:'&&SP_API.startsWith('http:');
     box.innerHTML=`<div class="sp-msg"><i class="fa-brands fa-spotify" style="font-size:24px;color:#1db954;display:block;margin-bottom:8px"></i>${escapeHtml(e.name==='AbortError'?'Server Spotify terlalu lama merespons.':(mixed?'Browser memblokir alamat HTTP dari halaman HTTPS. Pakai API berbasis HTTPS.':(e.message==='Failed to fetch'?'Server Spotify tidak bisa dihubungi.':e.message)))}<br><button class="sp-x" style="width:auto;padding:0 14px;margin-top:10px" onclick="spClose()">Tutup</button></div>`;
@@ -5795,7 +5777,7 @@ window.stScSave=async function(){
       await set(ref(db,'custom_script_code/'+nr.key),code);
       logEvent('SCRIPT',currentUser.username+' mengunggah script '+title); showToast('Script diupload oleh '+currentUser.username,'success');
     }
-    stScReset(); await stScript(); loadScripts().catch(()=>{});
+    stScReset(); stScript().catch(()=>{}); loadScripts().catch(()=>{});
   }catch(e){ showToast('Gagal menyimpan script','error'); }
   btn.disabled=false;
 };
@@ -6098,6 +6080,7 @@ const BLOG_ROLES=['Premium','VIP','VVIP','MEMBERSHIP','DLC USER','MODERATOR','AD
 // ── MUSIC (YumzzArchive Music) ──
 let muPageNow='home', muList=[], muQueue=[], muIdx=-1, muDeb=null, muInited=false, muLbl='', ymHas=false, ymPlayer=null, ymRaf=0, ymMode='', muHomeData=[];
 const NEXA_API='https://api.nexadev.my.id/api/spotifyplay';
+const NEXA_SPOTIFY_URL='https://api.nexadev.my.id/api/spotify';
 const FAZXCODE_API='https://v1.fazzcode.eu.cc/api/spotify';
 const FAZXCODE_TOKEN='fcs_live_9d5351cd72bc7be970ec01b45b8c9405d963b28b';
 const ITUNES_API='https://itunes.apple.com';
@@ -6194,33 +6177,32 @@ window.ymSeek=function(v){if(ymPlayer&&ymPlayer.duration)ymPlayer.currentTime=ym
 window.muPlayList=async function(i){
   const picked=muList[i];if(!picked)return;
   muQueue=muList.slice();muIdx=i;muRenderList();
-  showToast('Mencari lagu di FazxCode: '+picked.title,'info');
+  const getJ=async(u,h)=>{const c=new AbortController();const to=setTimeout(()=>c.abort(),15000);try{const r=await fetch(u,{signal:c.signal,headers:h||{'Accept':'application/json'}});return await r.json().catch(()=>null);}finally{clearTimeout(to);}};
+  let track=null;
+  // Metode 1: langsung dari judul lewat NexaDev
   try{
-    // Step 1: find the Spotify track URL from the selected Apple/iTunes catalog title.
-    const searchUrl=FAZXCODE_API+'?q='+encodeURIComponent(picked.title);
-    const searchRes=await fetch(searchUrl,{headers:{'Accept':'application/json','Authorization':'Bearer '+FAZXCODE_TOKEN}});
-    if(!searchRes.ok)throw new Error('FazxCode HTTP '+searchRes.status);
-    const searchData=await searchRes.json();
-    const spotifyUrl=searchData&&Array.isArray(searchData.result)&&searchData.result[0]&&searchData.result[0].url;
-    if(!spotifyUrl)throw new Error('URL Spotify tidak ditemukan dari FazxCode');
-
-    // Step 2: pass that Spotify URL to the existing NexaDev converter.
-    showToast('Mengonversi audio: '+picked.title,'info');
-    const convertRes=await fetch(NEXA_API+'?url='+encodeURIComponent(spotifyUrl),{headers:{'Accept':'application/json'}});
-    if(!convertRes.ok)throw new Error('NexaDev HTTP '+convertRes.status);
-    const convertData=await convertRes.json();
-    const tracks=ymTrackFromData(convertData);
-    if(!tracks.length)throw new Error('Link audio hasil konversi tidak ditemukan');
-    const audio=tracks[0];
-    audio.title=picked.title||audio.title;
-    audio.artist=picked.artist||audio.artist;
-    audio.thumb=picked.thumb||audio.thumb;
-    muQueue[i]=audio;
-    ymStart(audio);
-  }catch(e){
-    console.error('[Yumzz Music]',e);
-    showToast('Lagu gagal ditemukan atau dikonversi. Coba lagu lain.','error');
+    const j1=await getJ(NEXA_API+'?q='+encodeURIComponent(picked.title));
+    if(j1&&j1.status&&j1.data&&j1.data.mp3_url){
+      const x=j1.data;
+      track={title:x.title||picked.title,artist:x.artist||picked.artist,thumb:x.cover||picked.thumb,mp3_url:x.mp3_url};
+    }
+  }catch(e){}
+  // Metode 2: judul dicari di FazxCode, URL Spotify teratas dikirim ke NexaDev
+  if(!track){
+    try{
+      const j2=await getJ(FAZXCODE_API+'?q='+encodeURIComponent(picked.title),{'Accept':'application/json','Authorization':'Bearer '+FAZXCODE_TOKEN});
+      const top=j2&&Array.isArray(j2.result)&&j2.result[0];
+      if(top&&top.url){
+        const j3=await getJ(NEXA_SPOTIFY_URL+'?url='+encodeURIComponent(top.url));
+        if(j3&&j3.status&&j3.data){
+          const y=j3.data, au=y.url||y.preview;
+          if(au) track={title:y.title||top.title||picked.title,artist:y.artist||top.artist||picked.artist,thumb:y.thumbnail||top.thumb||picked.thumb,mp3_url:au};
+        }
+      }
+    }catch(e){}
   }
+  if(!track){ showToast('Lagu tidak ditemukan. Coba lagu lain.','error'); return; }
+  ymStart(track);
 };
 window.ymNext=function(auto){if(!muQueue.length)return;muIdx=(muIdx+1)%muQueue.length;muRenderList();const t=muQueue[muIdx];if(t&&t.mp3_url){ymStart(t);return;}window.muPlayList(muIdx);};
 window.ymPrev=function(){if(!muQueue.length)return;muIdx=muIdx>0?muIdx-1:muQueue.length-1;muRenderList();ymStart(muQueue[muIdx]);};
