@@ -2098,18 +2098,34 @@ html.xmas .btn-full[style*="--text"],html.xmas .auth-btn-primary,html.xmas .btn-
   var KEY='yv_channel_joined', CK='yv_join_click', HK='yv_join_hidden', URL='https://whatsapp.com/channel/0029Vb9YhtWBA1f2lGZWta2l', MIN=5000;
   if(localStorage.getItem(KEY)==='1') return;
   var st=document.createElement('style');
-  st.textContent='.ch-gate{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(5,5,10,.92);backdrop-filter:blur(10px)}'
-   +'.ch-card{width:100%;max-width:340px;text-align:center;padding:28px 22px;border-radius:22px;background:linear-gradient(180deg,#14141d,#0b0b12);border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 60px rgba(0,0,0,.6);font-family:system-ui,-apple-system,sans-serif;color:#fff}'
-   +'.ch-ico{width:62px;height:62px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;background:linear-gradient(135deg,#22c55e,#15803d);box-shadow:0 10px 26px rgba(34,197,94,.35)}'
-   +'.ch-title{font-size:17px;font-weight:800}.ch-sub{margin-top:8px;font-size:13px;line-height:1.6;color:#a1a1aa}'
-   +'.ch-btn{display:block;margin-top:18px;width:100%;padding:13px;box-sizing:border-box;border:none;border-radius:14px;font-size:14px;font-weight:700;color:#fff;text-decoration:none;background:linear-gradient(135deg,#22c55e,#16a34a)}'
-   +'.ch-msg{margin-top:12px;min-height:18px;font-size:12px;color:#fca5a5}';
+  st.textContent='.ch-gate{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:rgba(4,6,10,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:chIn .35s ease both}'
+   +'@keyframes chIn{from{opacity:0}to{opacity:1}}'
+   +'@keyframes chUp{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}'
+   +'.ch-card{width:100%;max-width:340px;padding:26px 22px 22px;box-sizing:border-box;border-radius:24px;text-align:center;font-family:system-ui,-apple-system,sans-serif;color:#f1f5f9;background:linear-gradient(180deg,rgba(22,24,32,.98),rgba(12,13,18,.98));border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 70px rgba(0,0,0,.55);animation:chUp .45s cubic-bezier(.2,.8,.2,1) both}'
+   +'.ch-ico{width:58px;height:58px;margin:0 auto 14px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;background:linear-gradient(135deg,#25d366,#128c7e);box-shadow:0 12px 26px rgba(37,211,102,.28)}'
+   +'.ch-kicker{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#4ade80}'
+   +'.ch-title{margin-top:6px;font-size:18px;font-weight:800}'
+   +'.ch-sub{margin-top:8px;font-size:13px;line-height:1.6;color:#94a3b8}'
+   +'.ch-steps{margin:16px 0 0;display:flex;flex-direction:column;gap:8px;text-align:left}'
+   +'.ch-step{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#cbd5e1;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.04)}'
+   +'.ch-step b{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#052e16;background:#4ade80;flex-shrink:0}'
+   +'.ch-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;width:100%;padding:13px;box-sizing:border-box;border-radius:14px;font-size:14px;font-weight:700;color:#fff;text-decoration:none;background:linear-gradient(135deg,#25d366,#16a34a);box-shadow:0 10px 24px rgba(37,211,102,.25)}'
+   +'.ch-ok{display:block;margin-top:10px;width:100%;padding:12px;box-sizing:border-box;border-radius:14px;font-size:13px;font-weight:700;color:#e2e8f0;background:transparent;border:1px solid rgba(255,255,255,.14);cursor:pointer}'
+   +'.ch-msg{margin-top:12px;min-height:16px;font-size:12px;color:#fca5a5;line-height:1.5}';
   document.head.appendChild(st);
   var ov=document.createElement('div'); ov.className='ch-gate';
-  ov.innerHTML='<div class="ch-card"><div class="ch-ico"><i class="fa-brands fa-whatsapp"></i></div>'
-   +'<div class="ch-title">Gabung Saluran Resmi</div>'
-   +'<div class="ch-sub">Kamu wajib join saluran resmi YumzzArchive untuk masuk ke aplikasi.</div>'
-   +'<a class="ch-btn" id="ch-join" href="'+URL+'" target="_blank" rel="noopener">Join Saluran</a><div class="ch-msg" id="ch-msg"></div></div>';
+  ov.innerHTML='<div class="ch-card">'
+   +'<div class="ch-ico"><i class="fa-brands fa-whatsapp"></i></div>'
+   +'<div class="ch-kicker">YumzzArchive</div>'
+   +'<div class="ch-title">Gabung Channel Resmi</div>'
+   +'<div class="ch-sub">Dapatkan update, info event, dan pengumuman terbaru langsung dari channel resmi kami.</div>'
+   +'<div class="ch-steps">'
+   +'<div class="ch-step"><b>1</b>Klik tombol Join Channel di bawah</div>'
+   +'<div class="ch-step"><b>2</b>Tunggu 5 detik, lalu kembali ke sini</div>'
+   +'</div>'
+   +'<a class="ch-btn" id="ch-join" href="'+URL+'" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i>Join Channel</a>'
+   +'<button class="ch-ok" id="ch-ok">Saya sudah join</button>'
+   +'<div class="ch-msg" id="ch-msg"></div></div>';
   document.body.appendChild(ov);
   var msg=document.getElementById('ch-msg');
   function leave(){
@@ -2122,10 +2138,13 @@ html.xmas .btn-full[style*="--text"],html.xmas .auth-btn-primary,html.xmas .btn-
     localStorage.removeItem(CK); localStorage.removeItem(HK);
     if(h && Date.now()-h>=MIN){ localStorage.setItem(KEY,'1'); ov.remove(); }
     else if(h){ msg.textContent='Belum terdeteksi. Join saluran, lalu tunggu minimal 5 detik sebelum kembali.'; }
-    else { msg.textContent='Belum terdeteksi. Klik Join Saluran dan buka saluran resminya.'; }
+    else { msg.textContent='Belum terdeteksi. Klik Join Channel dan buka saluran resminya.'; }
   }
   document.getElementById('ch-join').addEventListener('click', function(){
     localStorage.setItem(CK, String(Date.now())); localStorage.removeItem(HK); msg.textContent='';
+  });
+  document.getElementById('ch-ok').addEventListener('click', function(){
+    localStorage.setItem(KEY,'1'); localStorage.removeItem(CK); localStorage.removeItem(HK); ov.remove();
   });
   document.addEventListener('visibilitychange', function(){ if(document.hidden) leave(); else check(); });
   window.addEventListener('blur', leave);
