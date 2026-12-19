@@ -665,8 +665,9 @@ html.xmas .appbar{padding-top:calc(20px + env(safe-area-inset-top,0px))}
   </section>
 
   <section id="v-gate" class="view hidden"><div class="gate"><i class="fa-solid fa-lock"></i><h2 id="gateT"></h2><p id="gateP"></p><a href="./" onclick="sessionStorage.setItem('yv_skip_splash','1')">Kembali ke aplikasi</a></div></section>
+<section id="v-rec" class="view hidden"><div id="rec-body" style="padding:14px 0 30px"></div></section>
 </main>
-<nav class="bnav" id="bnav"><button class="on" data-v="hub" onclick="navTab('hub')"><i class="fa-solid fa-store"></i><span>Store</span></button><button data-v="shop" onclick="navTab('shop')"><i class="fa-solid fa-bag-shopping"></i><span>Game Shop</span></button></nav>
+<nav class="bnav" id="bnav"><button class="on" data-v="hub" onclick="navTab('hub')"><i class="fa-solid fa-store"></i><span>Store</span></button><button data-v="shop" onclick="navTab('shop')"><i class="fa-solid fa-bag-shopping"></i><span>Game Shop</span></button><button data-v="rec" onclick="navTab('rec')"><i class="fa-solid fa-ranking-star"></i><span>Rekomendasi</span></button></nav>
 <div id="toast"><i class="fa-solid fa-circle-check"></i><span id="toastTxt"></span></div>
 
 <script>
@@ -1072,7 +1073,7 @@ function rewardLines(got,coin){
   const b=me&&me.expBoost&&me.expBoost.until>Date.now()&&me.expBoost.m>1?me.expBoost.m:0;
   return (got>0?`<div class="go-exp">+${nf(got)} EXP</div>`:'')+(coin>0?`<div class="go-exp" style="color:#f59e0b"><i class="fa-solid fa-coins"></i> +${nf(coin)} Coin</div>`:'')+(b&&got>0?`<small style="color:var(--yellow)">EXP x${b} aktif</small>`:'');
 }
-async function endGame(key,score,reward,again){
+async function endGame(key,score,reward,again){ const __ld=rwLoadShow(), __t0=Date.now();
   saveBest(key,score);
   const rw0=typeof reward==='object'?reward:{e:reward,c:0}, fx=applyFactor(key,rw0), rw={e:fx.e,c:fx.c};
   let rec={best:score,isNew:false}, got=0, coin=0;
@@ -1080,7 +1081,7 @@ async function endGame(key,score,reward,again){
   if(rw.e>0&&me){ try{ got=await adjustExp(me.id,rw.e,me.username,{boost:true}); }catch(e){} }
   if(rw.c>0&&me){ try{ if(await adjustCoin(me.id,rw.c)!==null) coin=rw.c; }catch(e){} }
   window.__again=again;
-  const ov=document.createElement('div'); ov.className='gover';
+  await rwLoadHide(__ld,__t0); const ov=document.createElement('div'); ov.className='gover';
   ov.innerHTML=`<div class="go-card"><h3>Game Over</h3><div class="go-score">Skor <b>${nf(score)}</b></div>${rec.isNew?'<span class="go-new"><i class="fa-solid fa-trophy"></i> Rekor baru!</span>':`<small>Terbaik ${nf(rec.best)}</small>`}${rewardLines(got,coin)}${fx.capped?'<small>Batas hadiah harian tercapai</small>':fx.f<1?'<small>Hadiah dikurangi x'+fx.f+' karena sudah sering main hari ini</small>':''}<button class="btn" onclick="document.querySelectorAll('.gover').forEach(e=>e.remove());__again()"><i class="fa-solid fa-rotate-right"></i> Main Lagi</button><button class="btn ghost" onclick="goBack()">Menu</button></div>`;
   document.body.appendChild(ov);
 }
@@ -2375,7 +2376,7 @@ Object.keys(MPGAMES).forEach(k=>{ window['openMp_'+k]=()=>openMp(k); });
     const cv=document.getElementById('gm-c'), ctx=cv.getContext('2d'), sc=document.getElementById('gm-s'), bb=document.getElementById('gm-b'), btn=document.getElementById('gm-r');
     s=o.init(); o.draw(ctx,s,cv);
     const start=()=>{ s=o.init(); alive=true; btn.style.display='none'; last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); };
-    const over=()=>{ alive=false; saveBest(o.key,Math.floor(s.score)); bb.textContent=bestOf(o.key); btn.style.display=''; btn.textContent='Main Lagi'; if(sc) sc.textContent=Math.floor(s.score); o.draw(ctx,s,cv); };
+    const over=()=>{ alive=false; gameFinish(o.key,Math.floor(s.score)); bb.textContent=bestOf(o.key); btn.style.display=''; btn.textContent='Main Lagi'; if(sc) sc.textContent=Math.floor(s.score); o.draw(ctx,s,cv); };
     const frame=t=>{
       const dt=Math.min(40,t-last); last=t;
       const ok=o.step(s,dt,keys);
@@ -2520,7 +2521,7 @@ Object.keys(MPGAMES).forEach(k=>{ window['openMp_'+k]=()=>openMp(k); });
       for(let i=0;i<5;i++) if(!col[i]){ if(cnt[v[i]]>0){ col[i]='#ca8a04'; cnt[v[i]]--; } else col[i]='#374151'; }
       for(let i=0;i<5;i++){ const el=document.getElementById('wd-'+row+'-'+i); el.textContent=v[i]; el.style.background=col[i]; }
       document.getElementById('wd-in').value=''; row++;
-      if(v===ans){ done=true; document.getElementById('wd-msg').textContent='Benar! Kata: '+ans; saveBest('wordle',7-row); }
+      if(v===ans){ done=true; document.getElementById('wd-msg').textContent='Benar! Kata: '+ans; gameFinish('wordle',7-row); }
       else if(row>=6){ done=true; document.getElementById('wd-msg').textContent='Kalah. Jawabannya '+ans; }
       else document.getElementById('wd-msg').textContent='Coba lagi ('+(6-row)+' tersisa).'; };
     document.getElementById('wd-go').onclick=go;
@@ -2538,7 +2539,7 @@ Object.keys(MPGAMES).forEach(k=>{ window['openMp_'+k]=()=>openMp(k); });
       document.getElementById('gbox').querySelector('.gm').innerHTML=h;
       document.querySelectorAll('#gbox .gm-cell').forEach(el=>el.onclick=()=>{ const r=+el.dataset.r, c=+el.dataset.c; if(P[r][c]) return; sel=[r,c]; draw(); });
       document.querySelectorAll('#gbox [data-n]').forEach(b=>b.onclick=()=>{ if(!sel) return; g[sel[0]][sel[1]]=+b.dataset.n; draw(); });
-      document.getElementById('sd-ok').onclick=()=>{ const ok=g.every((r,i)=>r.every((v,j)=>v===S[i][j])); document.getElementById('sd-msg').textContent=ok?'Benar! Sudoku selesai.':'Belum tepat. Kotak merah salah.'; if(ok) saveBest('sudoku',1); };
+      document.getElementById('sd-ok').onclick=()=>{ const ok=g.every((r,i)=>r.every((v,j)=>v===S[i][j])); document.getElementById('sd-msg').textContent=ok?'Benar! Sudoku selesai.':'Belum tepat. Kotak merah salah.'; if(ok) gameFinish('sudoku',1); };
     };
     draw();
   };
@@ -2546,7 +2547,7 @@ Object.keys(MPGAMES).forEach(k=>{ window['openMp_'+k]=()=>openMp(k); });
   window.openAnagram=()=>{
     const W=['RUMAH','SEPEDA','BUNGA','AYAM','KURSI','PENSIL','GAJAH','BOLA','TAS','JERUK','KEBUN','PINTU'];
     const order=shuffle(W.slice()).slice(0,10); let i=0, score=0;
-    const show=()=>{ if(i>=order.length){ domBox('Susun Huruf','Selesai','<div class="gm-tx">Skor kamu: <b>'+score+'</b> dari '+order.length+'</div><button class="gm-btn" onclick="openAnagram()">Main Lagi</button>'); saveBest('anagram',score); return; }
+    const show=()=>{ if(i>=order.length){ domBox('Susun Huruf','Selesai','<div class="gm-tx">Skor kamu: <b>'+score+'</b> dari '+order.length+'</div><button class="gm-btn" onclick="openAnagram()">Main Lagi</button>'); gameFinish('anagram',score); return; }
       let sc; do{ sc=shuffle(order[i].split('')).join(''); }while(sc===order[i]);
       domBox('Susun Huruf','Ronde '+(i+1)+' dari '+order.length,'<div class="gm-hud"><span>Skor <b>'+score+'</b></span></div><div style="display:flex;gap:6px">'+sc.split('').map(ch=>'<div class="gm-cell">'+ch+'</div>').join('')+'</div><div style="display:flex;gap:8px"><input id="an-in" autocomplete="off" placeholder="Tulis kata" style="padding:10px;border-radius:12px;border:1px solid #334155;background:#0b0b12;color:#fff;text-transform:uppercase;width:160px"><button class="gm-btn" id="an-go">Jawab</button></div><div class="gm-tx" id="an-msg"></div>');
       const go=()=>{ const v=(document.getElementById('an-in').value||'').toUpperCase().trim(); if(v===order[i]){ score++; i++; show(); } else document.getElementById('an-msg').textContent='Belum tepat, coba lagi.'; };
@@ -2576,7 +2577,7 @@ Object.keys(MPGAMES).forEach(k=>{ window['openMp_'+k]=()=>openMp(k); });
       const go=()=>{ const v=(document.getElementById('mm-in').value||'').replace(/\D/g,''); if(v.length!==4){ document.getElementById('mm-msg').textContent='Harus 4 digit 1-6.'; return; }
         const g=v.split('').map(Number); if(g.some(x=>x<1||x>6)){ document.getElementById('mm-msg').textContent='Digit harus 1-6.'; return; }
         const r=fb(g); H.push({g,b:r.b,w:r.w}); row++;
-        if(r.b===4){ saveBest('mastermind',9-row); render(); document.getElementById('mm-msg').textContent='Tepat! Kodenya '+sec.join(''); return; }
+        if(r.b===4){ gameFinish('mastermind',9-row); render(); document.getElementById('mm-msg').textContent='Tepat! Kodenya '+sec.join(''); return; }
         if(row>=8){ render(); document.getElementById('mm-msg').textContent='Kalah. Kodenya '+sec.join(''); return; }
         render(); };
       if(document.getElementById('mm-go')){ document.getElementById('mm-go').onclick=go; document.getElementById('mm-in').addEventListener('keydown',e=>{ if(e.key==='Enter') go(); }); } };
@@ -2589,7 +2590,7 @@ Object.keys(MPGAMES).forEach(k=>{ window['openMp_'+k]=()=>openMp(k); });
       domBox('Cocok Bentuk','Pilih bentuk yang sama dengan tanda besar. 30 detik','<div class="gm-hud"><span>Skor <b>'+score+'</b></span><span>Waktu <b id="sh-t">'+left+'</b></span></div><div style="font-size:64px;color:#fff">'+t+'</div><div class="gm-opt">'+opts.map(o=>'<button class="gm-cell" data-o="'+o+'" style="font-size:28px">'+o+'</button>').join('')+'</div>');
       document.querySelectorAll('#gbox [data-o]').forEach(b=>b.onclick=()=>{ if(left<=0) return; if(b.dataset.o===t){ score++; } else score=Math.max(0,score-1); round(); }); };
     clearInterval(tm);
-    tm=setInterval(()=>{ if(!document.getElementById('sh-t')){ clearInterval(tm); return; } left--; document.getElementById('sh-t').textContent=left; if(left<=0){ clearInterval(tm); saveBest('shape',score); domBox('Cocok Bentuk','Waktu habis','<div class="gm-tx">Skor kamu <b>'+score+'</b></div><button class="gm-btn" onclick="openShape()">Main Lagi</button>'); } },1000);
+    tm=setInterval(()=>{ if(!document.getElementById('sh-t')){ clearInterval(tm); return; } left--; document.getElementById('sh-t').textContent=left; if(left<=0){ clearInterval(tm); gameFinish('shape',score); domBox('Cocok Bentuk','Waktu habis','<div class="gm-tx">Skor kamu <b>'+score+'</b></div><button class="gm-btn" onclick="openShape()">Main Lagi</button>'); } },1000);
     round();
   };
 
@@ -2614,7 +2615,7 @@ Object.keys(MPGAMES).forEach(k=>{ window['openMp_'+k]=()=>openMp(k); });
   window.openPattern=()=>{
     let r=0, score=0; const rounds=8;
     const make=()=>{ const a=1+Math.floor(Math.random()*9), d=1+Math.floor(Math.random()*6), seq=[a,a+d,a+2*d,a+3*d], nx=a+4*d; const opts=shuffle([nx,nx+d,nx-d,nx+2]).slice(0,4); if(!opts.includes(nx)) opts[0]=nx; shuffle(opts); return {seq,nx,opts}; };
-    const show=()=>{ if(r>=rounds){ domBox('Tebak Pola','Selesai','<div class="gm-tx">Skor <b>'+score+'</b> dari '+rounds+'</div><button class="gm-btn" onclick="openPattern()">Main Lagi</button>'); saveBest('pattern',score); return; }
+    const show=()=>{ if(r>=rounds){ domBox('Tebak Pola','Selesai','<div class="gm-tx">Skor <b>'+score+'</b> dari '+rounds+'</div><button class="gm-btn" onclick="openPattern()">Main Lagi</button>'); gameFinish('pattern',score); return; }
       const q=make(); domBox('Tebak Pola','Ronde '+(r+1)+' dari '+rounds,'<div class="gm-hud"><span>Skor <b>'+score+'</b></span></div><div style="font-size:26px;color:#fff;letter-spacing:4px">'+q.seq.join(' , ')+' , ?</div><div class="gm-opt">'+q.opts.map(o=>'<button class="gm-btn" data-o="'+o+'">'+o+'</button>').join('')+'</div><div class="gm-tx" id="pt-msg">Pilih angka berikutnya.</div>');
       document.querySelectorAll('#gbox [data-o]').forEach(b=>b.onclick=()=>{ if(+b.dataset.o===q.nx){ score++; document.getElementById('pt-msg').textContent='Benar!'; } else document.getElementById('pt-msg').textContent='Salah, jawabannya '+q.nx; r++; setTimeout(show,700); }); };
     show();
@@ -2626,14 +2627,14 @@ Object.keys(MPGAMES).forEach(k=>{ window['openMp_'+k]=()=>openMp(k); });
       document.querySelectorAll('#gbox [data-n]').forEach(el=>el.onclick=()=>{ const n=+el.dataset.n; if(n!==next){ el.classList.add('bad'); setTimeout(()=>el.classList.remove('bad'),250); return; }
         if(next===1){ t0=Date.now(); tm=setInterval(()=>{ const e=document.getElementById('sc-t'); if(e) e.textContent=((Date.now()-t0)/1000).toFixed(1); },100); }
         next++; const nn=document.getElementById('sc-n'); if(nn) nn.textContent=Math.min(next,25); el.style.opacity='.25';
-        if(next>N*N){ clearInterval(tm); ms=Date.now()-t0; saveBest('schulte',Math.max(1,60000-ms)); document.querySelector('#gbox .gm').insertAdjacentHTML('beforeend','<div class="gm-tx">Selesai dalam <b>'+(ms/1000).toFixed(2)+' detik</b></div>'); } }); };
+        if(next>N*N){ clearInterval(tm); ms=Date.now()-t0; gameFinish('schulte',Math.max(1,60000-ms)); document.querySelector('#gbox .gm').insertAdjacentHTML('beforeend','<div class="gm-tx">Selesai dalam <b>'+(ms/1000).toFixed(2)+' detik</b></div>'); } }); };
     draw();
   };
 
   window.openMissing=()=>{
     const W=['MOBIL','KUCING','SEPATU','BUKU','MEJA','IKAN','TOPI','LAMPU','BUAH','KAPAL','AYAM','BATU'];
     const pool=shuffle(W.slice()).slice(0,10); let r=0, score=0;
-    const show=()=>{ if(r>=pool.length){ domBox('Huruf Hilang','Selesai','<div class="gm-tx">Skor <b>'+score+'</b> dari '+pool.length+'</div><button class="gm-btn" onclick="openMissing()">Main Lagi</button>'); saveBest('missing',score); return; }
+    const show=()=>{ if(r>=pool.length){ domBox('Huruf Hilang','Selesai','<div class="gm-tx">Skor <b>'+score+'</b> dari '+pool.length+'</div><button class="gm-btn" onclick="openMissing()">Main Lagi</button>'); gameFinish('missing',score); return; }
       const w=pool[r], p=1+Math.floor(Math.random()*(w.length-2)), ans=w[p]; const L='ABCDEFGHIJKLMNOPRSTUVWY';
       const opts=shuffle(L.split('').filter(c=>c!==ans)).slice(0,3).concat([ans]); shuffle(opts);
       domBox('Huruf Hilang','Ronde '+(r+1)+' dari '+pool.length,'<div class="gm-hud"><span>Skor <b>'+score+'</b></span></div><div style="font-size:30px;color:#fff;letter-spacing:6px">'+w.split('').map((c,i)=>i===p?'_':c).join('')+'</div><div class="gm-opt">'+opts.map(o=>'<button class="gm-btn" data-o="'+o+'">'+o+'</button>').join('')+'</div><div class="gm-tx" id="mi-msg">Pilih huruf yang hilang.</div>');
@@ -2666,10 +2667,150 @@ Object.keys(MPGAMES).forEach(k=>{ window['openMp_'+k]=()=>openMp(k); });
   ];
   NEW.forEach(g=>{ g.mode=g.mode; g.rw=''; g.tags=[g.cat.toLowerCase().replace(' ',''),'solo']; GAMES.push(g); });
 
+
+  /* ---------- tambahan: hadiah, 3 game baru, statistik & rekomendasi ---------- */
+  const rcss=`.rec-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 14px}
+.rec-stat{padding:14px;border-radius:16px;background:#0f0f16;border:1px solid rgba(255,255,255,.06)}
+.rec-stat b{display:block;font-size:20px;color:#fff}
+.rec-stat small{color:#9ca3af;font-size:11px}
+.top10{padding:0 14px;display:flex;flex-direction:column;gap:6px}
+.t10-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#0f0f16;border:1px solid rgba(255,255,255,.05);cursor:pointer}
+.t10-n{width:24px;font-weight:800;color:#fbbf24}
+.t10-name{flex:1;color:#fff;font-size:13px;font-weight:700}
+.t10-p{color:#9ca3af;font-size:12px}`;
+  const rst=document.createElement('style'); rst.textContent=rcss; document.head.appendChild(rst);
+
+  const KEY2FN={dodge:'openDodge',shooter:'openShooter',hopper:'openHopper',egg:'openEgg',racer:'openRacer',fruit:'openFruit',stack:'openStack',arrow:'openArrow',fish:'openFish',star:'openStar',wordle:'openWordle',sudoku:'openSudoku',anagram:'openAnagram',tubes:'openTubes',mastermind:'openMastermind',shape:'openShape',maze:'openMaze',pattern:'openPattern',schulte:'openSchulte',missing:'openMissing',capital:'openCapital',memnum:'openMemNum',defend:'openDefend'};
+  const NEWRW={dodge:[0.5,300,0.1,30],shooter:[1,400,0.2,40],hopper:[0.1,400,0.02,40],egg:[1,400,0.2,40],racer:[0.1,400,0.02,40],fruit:[1,400,0.2,40],stack:[3,500,0.3,50],arrow:[1,400,0.3,40],fish:[1,400,0.2,40],star:[1,400,0.2,40],wordle:[60,600,6,60],sudoku:[200,500,20,50],anagram:[40,500,4,50],mastermind:[60,500,6,50],shape:[3,400,0.4,40],maze:[60,500,6,50],pattern:[25,500,2.5,50],missing:[30,500,3,40],capital:[20,400,2,40],memnum:[20,400,2,40],defend:[1,500,0.2,50]};
+  Object.entries(NEWRW).forEach(([k,[a,b,c,d]])=>{ GR[k]=s=>({e:Math.min(b,Math.floor(s*a)),c:Math.min(d,Math.floor(s*c))}); });
+
+  window.gameFinish=function(key,score){
+    const sc=Math.max(0,Math.floor(score||0));
+    saveBest(key,sc);
+    const fn=KEY2FN[key];
+    const rw=GR[key]?GR[key](sc):{e:0,c:0};
+    if(typeof endGame==='function') endGame(key,sc,rw,()=>{ if(fn&&window[fn]) window[fn](); });
+  };
+  window.bumpPlays=function(fn){ try{ const F=window.__fb; if(!F) return; F.runTransaction(F.ref(F.db,'game_stats/'+fn+'/plays'),c=>(c||0)+1).catch(()=>{}); }catch(e){} };
+
+  GAMES.push({n:'Tebak Ibu Kota',cat:'OTAK',mode:'Solo',i:'earth-asia',c:'#22d3ee',fn:'openCapital',lv:'m',d:'Tebak ibu kota dari setiap negara.',tags:['otak','solo']});
+  GAMES.push({n:'Ingat Angka',cat:'OTAK',mode:'Solo',i:'hashtag',c:'#c084fc',fn:'openMemNum',lv:'s',d:'Ingat dan ketik urutan angka yang muncul.',tags:['otak','solo']});
+  GAMES.push({n:'Tangkis Panah',cat:'ARCADE',mode:'Solo',i:'shield',c:'#f87171',fn:'openDefend',lv:'s',d:'Tangkis panah yang jatuh dari atas.',tags:['arcade','solo']});
+  GAMES.forEach(g=>{ const k=Object.keys(KEY2FN).find(x=>KEY2FN[x]===g.fn); if(k&&NEWRW[k]&&!g.rw){ g.rw='EXP s.d. '+NEWRW[k][1]+' · Coin s.d. '+NEWRW[k][3]; } });
+
+  window.openCapital=()=>{
+    const Q=[['Indonesia','Jakarta'],['Jepang','Tokyo'],['Prancis','Paris'],['Italia','Roma'],['Mesir','Kairo'],['Kanada','Ottawa'],['Brasil','Brasilia'],['Australia','Canberra'],['Thailand','Bangkok'],['Vietnam','Hanoi'],['Jerman','Berlin'],['Spanyol','Madrid']];
+    const pool=shuffle(Q.slice()).slice(0,10); let r=0, score=0;
+    const nxt=()=>{
+      if(r>=pool.length){ domBox('Tebak Ibu Kota','Selesai','<div class="gm-tx">Skor <b>'+score+'</b> dari '+pool.length+'</div>'); gameFinish('capital',score); return; }
+      const country=pool[r][0], ans=pool[r][1];
+      const others=shuffle(Q.map(x=>x[1]).filter(c=>c!==ans)).slice(0,3); const opts=shuffle([ans].concat(others));
+      domBox('Tebak Ibu Kota','Soal '+(r+1)+' dari '+pool.length,'<div class="gm-hud"><span>Skor <b>'+score+'</b></span></div><div style="font-size:22px;color:#fff;font-weight:800">Ibu kota '+country+'?</div><div class="gm-opt">'+opts.map(o=>'<button class="gm-btn" data-o="'+o+'">'+o+'</button>').join('')+'</div><div class="gm-tx" id="cp-msg"></div>');
+      document.querySelectorAll('#gbox [data-o]').forEach(b=>b.onclick=()=>{ if(b.dataset.o===ans){ score++; document.getElementById('cp-msg').textContent='Benar!'; } else document.getElementById('cp-msg').textContent='Salah, jawabannya '+ans; r++; setTimeout(nxt,650); });
+    };
+    nxt();
+  };
+
+  window.openMemNum=()=>{
+    let lvl=3;
+    const round=()=>{
+      let seq=''; for(let i=0;i<lvl;i++) seq+=Math.floor(Math.random()*10);
+      domBox('Ingat Angka','Level '+(lvl-2)+' · '+seq.length+' angka','<div style="font-size:34px;font-weight:800;letter-spacing:8px;color:#fff">'+seq.split('').join(' ')+'</div><div class="gm-tx">Ingat angka di atas...</div>');
+      setTimeout(()=>{
+        const box=document.querySelector('#gbox .gm'); if(!box) return;
+        box.innerHTML='<div class="gm-tx">Ketik angka yang tadi muncul</div><div style="display:flex;gap:8px"><input id="mn-in" inputmode="numeric" autocomplete="off" style="padding:10px;border-radius:12px;border:1px solid #334155;background:#0b0b12;color:#fff;width:160px;letter-spacing:4px"><button class="gm-btn" id="mn-go">Cek</button></div><div class="gm-tx" id="mn-msg"></div>';
+        const go=()=>{ const v=(document.getElementById('mn-in').value||'').replace(/\D/g,''); if(!v) return;
+          if(v===seq){ lvl++; round(); }
+          else { document.getElementById('mn-msg').textContent='Salah, jawabannya '+seq; setTimeout(()=>gameFinish('memnum',lvl-3),900); } };
+        document.getElementById('mn-go').onclick=go; document.getElementById('mn-in').addEventListener('keydown',e=>{ if(e.key==='Enter') go(); });
+      }, Math.min(3200, 900+lvl*300));
+    };
+    round();
+  };
+
+  window.openDefend=()=>gmRun({key:'defend',title:'Tangkis Panah',sub:'Tangkis panah yang jatuh selama mungkin',w:320,h:480,tip:'Geser perisai kiri/kanan atau pakai panah keyboard. Panah lolos = nyawa berkurang.',
+    init:()=>({score:0,x:160,arrows:[],t:0,spawn:0,lives:3}),
+    step:(s,dt,k)=>{ s.t+=dt; s.score=s.t/1000; if(k.ArrowLeft) s.x-=0.4*dt; if(k.ArrowRight) s.x+=0.4*dt; s.x=Math.max(30,Math.min(290,s.x));
+      s.spawn-=dt; if(s.spawn<=0){ s.spawn=Math.max(260,700-s.t/120); s.arrows.push({x:20+Math.random()*280,y:-10,v:0.25+s.t/60000}); }
+      s.arrows.forEach(a=>a.y+=a.v*dt*2);
+      s.arrows=s.arrows.filter(a=>{ if(a.y>430&&a.y<462&&Math.abs(a.x-s.x)<36){ s.score+=0.5; return false; } if(a.y>490){ s.lives--; return false; } return true; });
+      return s.lives>0; },
+    draw:(c,s,cv)=>{ c.fillStyle='#0b0b12'; c.fillRect(0,0,cv.width,cv.height); c.fillStyle='#94a3b8'; c.beginPath(); c.arc(s.x,448,36,Math.PI,0); c.fill();
+      c.fillStyle='#f87171'; s.arrows.forEach(a=>c.fillRect(a.x-2,a.y,4,18)); c.fillStyle='#fbbf24'; c.fillText('Nyawa '+s.lives,8,20); },
+    move:(s,cv,p)=>{ s.x=p.x; }});
+
+  const _shw=window.show;
+  window.show=function(v){ const r=_shw.apply(this,arguments); if(v==='rec') renderRec(); return r; };
+  TITLES.rec=['Rekomendasi','Statistik & Top 10'];
+
+  window.renderRec=async function(){
+    const box=document.getElementById('rec-body'); if(!box) return;
+    box.innerHTML='<div class="gm-tx" style="padding:20px">Memuat statistik...</div>';
+    let stats={}; try{ const F=window.__fb; stats=(await F.get(F.ref(F.db,'game_stats'))).val()||{}; }catch(e){}
+    const plays=fn=>{ const v=stats[fn]; return (v&&v.plays)||0; };
+    const total=Object.keys(stats).reduce((a,k)=>a+plays(k),0);
+    const inst=GAMES.filter(g=>localStorage.getItem('yv_inst_'+g.fn)).length;
+    const cats=new Set(GAMES.map(g=>g.cat)).size;
+    const meta=g=>{ const m=/EXP s\.d\.\s*([\d.,]+).*?Coin s\.d\.\s*([\d.,]+)/.exec(g.rw||''); const num=x=>(+String(x||'0').replace(/[.,]/g,''))||0; return {exp:m?num(m[1]):0,coin:m?num(m[2]):0}; };
+    const top=GAMES.map(g=>({g,p:plays(g.fn)})).sort((a,b)=>b.p-a.p).slice(0,10);
+    const byExp=GAMES.slice().sort((a,b)=>meta(b).exp-meta(a).exp);
+    const byCoin=GAMES.slice().sort((a,b)=>meta(b).coin-meta(a).coin);
+    const fun=GAMES.filter(g=>g.cat==='FUN GAME'||g.cat==='ARCADE').slice(0,3);
+    const hard=GAMES.filter(g=>g.lv==='b').slice(0,3);
+    const easy=GAMES.filter(g=>g.lv==='m').slice(0,3);
+    const card=g=>'<div class="gl" style="--c:'+g.c+'"><div class="gl-bn"><i class="fa-solid fa-'+g.i+'"></i></div><div class="gl-info"><b>'+esc(g.n)+'</b><small>'+esc(g.cat)+'</small><p>'+esc(g.d)+'</p><button class="gl-btn play" onclick="stClick(\''+g.fn+'\')"><i class="fa-solid fa-play"></i> Main</button></div></div>';
+    const sec=(t,list)=>'<div class="cat" style="margin-top:18px"><h2>'+t+'</h2></div><div class="gl-grid" style="padding:0 14px">'+list.slice(0,3).map(card).join('')+'</div>';
+    const stat=(v,l)=>'<div class="rec-stat"><b>'+v+'</b><small>'+l+'</small></div>';
+    box.innerHTML='<div class="rec-stats">'+stat(GAMES.length,'Total game')+stat(inst,'Terpasang')+stat(cats,'Kategori')+stat(total.toLocaleString('id-ID'),'Total main')+'</div>'
+      +'<div class="cat" style="margin-top:18px"><h2>Top 10 Paling Sering Dimainkan</h2></div>'
+      +'<div class="top10">'+(top.length?top.map((r,i)=>'<div class="t10-row" onclick="stClick(\''+r.g.fn+'\')"><span class="t10-n">'+(i+1)+'</span><span class="t10-name">'+esc(r.g.n)+'</span><span class="t10-p">'+r.p.toLocaleString('id-ID')+'x</span></div>').join(''):'')+'</div>'
+      +sec('Rekomendasi Fun',fun)+sec('Paling Cepat Dapat EXP / Rank',byExp)+sec('Paling Cepat Dapat Coin',byCoin)+sec('Paling Susah',hard)+sec('Paling Mudah',easy);
+  };
+
+
+  /* ---------- loading hadiah + salju natal ---------- */
+  const lcss=`@keyframes rwPop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes rwBounce{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-10px) rotate(6deg)}}
+@keyframes rwBar{0%{width:0}100%{width:100%}}
+@keyframes rwFade{to{opacity:0}}
+@keyframes snowFall{0%{transform:translateY(-10vh) translateX(0)}100%{transform:translateY(110vh) translateX(30px)}}
+.rw-load{position:fixed;inset:0;z-index:180000;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(3,8,6,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:rwPop .25s ease both}
+.rw-load.out{animation:rwFade .25s ease forwards}
+.rw-load-card{width:100%;max-width:300px;padding:28px 22px;border-radius:24px;text-align:center;color:#fff;font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,#0f2a1c,#140a0c);border:1px solid rgba(248,113,113,.35);box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px rgba(16,185,129,.12)}
+.rw-load-gift{width:70px;height:70px;margin:0 auto 14px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff;background:linear-gradient(135deg,#dc2626,#16a34a);box-shadow:0 12px 28px rgba(220,38,38,.35);animation:rwBounce 1.1s ease-in-out infinite}
+.rw-load-t{font-size:17px;font-weight:800}
+.rw-load-s{margin-top:6px;font-size:12px;color:#94a3b8}
+.rw-load-bar{margin-top:16px;height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.rw-load-bar span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#16a34a,#dc2626,#16a34a);background-size:200% 100%;animation:rwBar 1.4s ease-out forwards}
+.snow-flake{position:fixed;top:-12px;z-index:2;pointer-events:none;color:#fff;opacity:.75;animation:snowFall linear infinite;text-shadow:0 0 6px rgba(255,255,255,.6)}`;
+  const lst=document.createElement('style'); lst.textContent=lcss; document.head.appendChild(lst);
+
+  window.rwLoadShow=function(){
+    const ov=document.createElement('div'); ov.className='rw-load'; ov.id='rw-load';
+    ov.innerHTML='<div class="rw-load-card"><div class="rw-load-gift"><i class="fa-solid fa-gift"></i></div><div class="rw-load-t">Menghitung hadiah...</div><div class="rw-load-s">Mohon tunggu, hadiah sedang disiapkan</div><div class="rw-load-bar"><span></span></div></div>';
+    document.body.appendChild(ov);
+    setTimeout(()=>{ if(ov.parentNode) ov.remove(); }, 15000);
+    return ov;
+  };
+  window.rwLoadHide=async function(ov,t0){
+    const wait=Math.max(0,1400-(Date.now()-t0));
+    if(wait) await new Promise(r=>setTimeout(r,wait));
+    if(ov){ ov.classList.add('out'); await new Promise(r=>setTimeout(r,250)); ov.remove(); }
+  };
+  (function snow(){
+    const box=document.createElement('div');
+    for(let i=0;i<28;i++){
+      const f=document.createElement('span'); f.className='snow-flake'; f.textContent=['❄','❅','❆','•'][i%4];
+      f.style.left=(Math.random()*100)+'vw'; f.style.fontSize=(8+Math.random()*12)+'px';
+      f.style.animationDuration=(9+Math.random()*12)+'s'; f.style.animationDelay=(-Math.random()*15)+'s';
+      box.appendChild(f);
+    }
+    document.body.appendChild(box);
+  })();
   /* ---------- gate: play = wajib download dulu ---------- */
   GAMES.forEach(g=>{
     const f=window[g.fn]; if(typeof f!=='function') return;
-    window[g.fn]=function(){ if(!isInst(g.fn)){ dlStart(g.fn); return; } return f.apply(this,arguments); };
+    window[g.fn]=function(){ if(!isInst(g.fn)){ dlStart(g.fn); return; } bumpPlays(g.fn); return f.apply(this,arguments); }; window[g.fn].__gated=true;
   });
   window.dlStart=dlStart;
   stRender();

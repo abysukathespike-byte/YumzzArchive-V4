@@ -2998,9 +2998,17 @@ html.xmas .btn-full[style*="--text"],html.xmas .auth-btn-primary,html.xmas .btn-
     <div class="st-sec hidden" id="st-limit">
       <h4>Fitur Limit</h4><p class="st-sub">Atur berapa hari Customer Service dan fitur premium aktif. Setelah habis, user harus donasi untuk memperpanjang.</p>
       <div class="st-row"><div class="st-main"><span id="lim-status">Memuat...</span></div></div>
-      <div style="display:flex;gap:8px;margin:12px 0"><input id="lim-days" type="number" min="0" placeholder="Jumlah hari" style="flex:1;padding:12px;border-radius:12px;background:#0d1410;border:1px solid #1f2a22;color:#fff"><button class="st-btn" onclick="stLimitSave()">Set Masa Aktif</button></div>
+      <div style="display:flex;gap:8px;margin:12px 0"><input id="lim-days" type="number" min="0" placeholder="Jumlah hari" style="flex:1;padding:12px;border-radius:12px;background:#0d1410;border:1px solid #1f2a22;color:#fff"><button class="st-btn" onclick="stLimitSave()">Tambah Hari</button></div>
       <input id="lim-pass" type="password" placeholder="Password owner" autocomplete="current-password" style="width:100%;padding:12px;border-radius:12px;background:#0d1410;border:1px solid #1f2a22;color:#fff;margin-bottom:10px;box-sizing:border-box">
       <button class="st-btn danger" onclick="stLimitOff()">Matikan Sekarang</button>
+    </div>
+    <div class="st-sec hidden" id="st-reset">
+      <h4>Reset Akun</h4>
+      <p class="st-sub">Hapus semua user kecuali akun Yummy. Saldo, EXP, coin, skin, dan data user ikut terhapus dan TIDAK BISA dikembalikan kecuali dari backup. Backup dulu sebelum lanjut.</p>
+      <div class="st-row"><div class="st-main"><span id="rs-count">Memuat...</span></div></div>
+      <input id="rs-confirm" placeholder="Ketik HAPUS SEMUA" autocomplete="off" style="width:100%;padding:12px;border-radius:12px;background:#0d1410;border:1px solid #1f2a22;color:#fff;margin:12px 0 10px;box-sizing:border-box">
+      <input id="rs-pass" type="password" placeholder="Password owner" autocomplete="current-password" style="width:100%;padding:12px;border-radius:12px;background:#0d1410;border:1px solid #1f2a22;color:#fff;margin-bottom:10px;box-sizing:border-box">
+      <button class="st-btn danger" onclick="stResetAll()">Hapus Semua User</button>
     </div>
     <div class="st-sec hidden" id="st-crack">
       <h4>Log Crack</h4><p class="st-sub">Akun yang terkena alert anti-crack beserta jumlah kejadiannya. Khusus Yummy.</p>
@@ -4160,7 +4168,7 @@ function toArray(d, altKey) {
 
 function mkImgSrc(s){return s.imageUrl||s.game?.thumbnailUrl||"https://ui-avatars.com/api/?name=SC&background=111&color=333&size=140";}
 
-const scBy=s=>{ if(s.vip) return 'VIP'; const a=(s.user&&s.user.username)||s.author||''; return a?'By '+escapeHtml(a):(s.isKeySystem?'Free':'Premium'); };
+const scBy=s=>{ if(s.vip) return 'VIP'; const a=(s.user&&s.user.username)||s.author||''; return a&&a!=='Unknown'?'By '+escapeHtml(a):(s.isKeySystem?'Key':'Free'); };
 let customScripts=[], scEditId=null, scPrem=false;
 const VIP_PLUS=['VIP','VVIP','VVIP+','MEMBERSHIP','DLC USER','MODERATOR','ADMIN','OWNER'];
 const canSeeScript=s=>!s.vip||VIP_PLUS.includes(currentUser&&currentUser.access);
@@ -4176,13 +4184,13 @@ async function customDetail(slug){ if(!customScripts.length) await loadCustomScr
 async function customCode(d){ try{ return String((await get(ref(db,'custom_script_code/'+d.cid))).val()||''); }catch(e){ return ''; } }
 function createCardH(s){
   if(!s)return"";
-  return`<div class="sc-card-h ${s.isKeySystem?"free":"prem"}" onclick="openScriptDetail('${s.slug}')">${s.isKeySystem?'<span class="sc-rib free"><i class="fa-solid fa-key"></i></span>':'<span class="sc-rib prem"><i class="fa-solid fa-crown"></i></span>'}<img src="${mkImgSrc(s)}" loading="lazy" onerror="this.src='https://ui-avatars.com/api/?name=SC&background=111&color=333&size=140'"><div class="sc-title">${escapeHtml(s.title)}</div><span class="sc-lbl ${s.isKeySystem?"free":"prem"}">${scBy(s)}</span></div>`;
+  return`<div class="sc-card-h ${(s.isKeySystem||!s.vip)?"free":"prem"}" onclick="openScriptDetail('${s.slug}')">${s.isKeySystem?'<span class="sc-rib free"><i class="fa-solid fa-key"></i></span>':(s.vip?'<span class="sc-rib prem"><i class="fa-solid fa-crown"></i></span>':'<span class="sc-rib free"><i class="fa-solid fa-circle-check"></i></span>')}<img src="${mkImgSrc(s)}" loading="lazy" onerror="this.src='https://ui-avatars.com/api/?name=SC&background=111&color=333&size=140'"><div class="sc-title">${escapeHtml(s.title)}</div><span class="sc-lbl ${(s.isKeySystem||!s.vip)?"free":"prem"}">${scBy(s)}</span></div>`;
 }
 function createCardV(s){
   if(!s)return"";
   const keyBadge=s.isKeySystem?`<span class="badge badge-free">Free</span>`:`<span class="badge badge-key">Premium</span>`;
   const patchBadge=s.isPatched?`<span class="badge badge-patched">Patched</span>`:`<span class="badge badge-working">Working</span>`;
-  return`<div class="sc-card-v ${s.isKeySystem?"free":"prem"}" onclick="openScriptDetail('${s.slug}')">${s.isKeySystem?'<span class="sc-rib free"><i class="fa-solid fa-key"></i></span>':'<span class="sc-rib prem"><i class="fa-solid fa-crown"></i></span>'}<img src="${mkImgSrc(s)}" loading="lazy" onerror="this.src='https://ui-avatars.com/api/?name=SC&background=111&color=333&size=140'"><div class="sc-info"><div class="sc-name">${escapeHtml(s.title)}</div><div class="sc-game">${s.game?.title||"-"}</div><div class="sc-badges">${patchBadge}</div></div><span class="sc-lbl ${s.isKeySystem?"free":"prem"}">${scBy(s)}</span></div>`;
+  return`<div class="sc-card-v ${(s.isKeySystem||!s.vip)?"free":"prem"}" onclick="openScriptDetail('${s.slug}')">${s.isKeySystem?'<span class="sc-rib free"><i class="fa-solid fa-key"></i></span>':(s.vip?'<span class="sc-rib prem"><i class="fa-solid fa-crown"></i></span>':'<span class="sc-rib free"><i class="fa-solid fa-circle-check"></i></span>')}<img src="${mkImgSrc(s)}" loading="lazy" onerror="this.src='https://ui-avatars.com/api/?name=SC&background=111&color=333&size=140'"><div class="sc-info"><div class="sc-name">${escapeHtml(s.title)}</div><div class="sc-game">${s.game?.title||"-"}</div><div class="sc-badges">${patchBadge}</div></div><span class="sc-lbl ${(s.isKeySystem||!s.vip)?"free":"prem"}">${scBy(s)}</span></div>`;
 }
 
 let allVaultScripts = []; // cache utk filter tab Semua/Premium di Vault
@@ -4565,6 +4573,7 @@ async function handleSpam(reason){
     showToast(`Peringatan spam ${w}/3: pelan-pelan saat mengirim pesan`,'error');
   }
 }
+function withTimeout(p,ms){ return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("koneksi lambat, pesan belum terkirim. Coba lagi")),ms))]); }
 async function postGlobal(txt,img){
   if(!currentUser) return 'fail';
   typingClear();
@@ -4583,7 +4592,7 @@ async function postGlobal(txt,img){
   if(replyTo) payload.reply={id:replyTo.id,name:replyTo.name,text:replyTo.text,uid:replyTo.uid||""};
   const mn=parseMentions(txt||''); if(mn.length) payload.mentions=mn;
   try{
-    await push(ref(db,"chats/global"),payload);
+    await withTimeout(push(ref(db,"chats/global"),payload),8000);
     cancelReply(); gid("mention-box").classList.add("hidden"); addExp(3,"chat");
     runTransaction(ref(db,'users/'+currentUser.id+'/chatCount'),c=>(c||0)+1).catch(()=>{});
     if(txt&&botCfg.enabled&&Date.now()-lastBot>8000){
@@ -4821,7 +4830,7 @@ window.adminAddExecutor = async function() {
 const LV={MODERATOR:1,ADMIN:2,OWNER:3};
 const ACCESS_LIST=["Standar","Premium","VIP","VVIP","MEMBERSHIP","DLC USER","MODERATOR","ADMIN","OWNER"];
 const RANK_LIST=["Rookie","Junior","Senior","Pro","Master","Mythical","Enthernal","Nova Prix","Azuirym"];
-const TABS=[{id:'saldo',t:'Saldo',i:'wallet',lv:3,yummy:true},{id:'backup',t:'Backup DB',i:'database',lv:3,yummy:true},{id:'crack',t:'Crack',i:'triangle-exclamation',lv:3,yummy:true},{id:'limit',t:'Limit',i:'hourglass-half',lv:3,yummy:true},{id:'ov',t:'Ringkasan',i:'gauge-high',lv:1},{id:'chat',t:'Chat',i:'comments',lv:1},{id:'user',t:'User',i:'users',lv:1},{id:'bot',t:'Bot',i:'robot',lv:2},{id:'exec',t:'Executor',i:'bolt',lv:2},{id:'creator',t:'Creator',i:'video',lv:3},{id:'code',t:'Kode',i:'ticket',lv:3},{id:'blog',t:'Blog',i:'newspaper',lv:3},{id:'report',t:'Report',i:'flag',lv:3},{id:'bc',t:'Siaran',i:'bullhorn',lv:3},{id:'season',t:'Season',i:'flag-checkered',lv:3}];
+const TABS=[{id:'saldo',t:'Saldo',i:'wallet',lv:3,yummy:true},{id:'backup',t:'Backup DB',i:'database',lv:3,yummy:true},{id:'crack',t:'Crack',i:'triangle-exclamation',lv:3,yummy:true},{id:'limit',t:'Limit',i:'hourglass-half',lv:3,yummy:true},{id:'reset',t:'Reset',i:'user-slash',lv:3,yummy:true},{id:'ov',t:'Ringkasan',i:'gauge-high',lv:1},{id:'chat',t:'Chat',i:'comments',lv:1},{id:'user',t:'User',i:'users',lv:1},{id:'bot',t:'Bot',i:'robot',lv:2},{id:'exec',t:'Executor',i:'bolt',lv:2},{id:'creator',t:'Creator',i:'video',lv:3},{id:'code',t:'Kode',i:'ticket',lv:3},{id:'blog',t:'Blog',i:'newspaper',lv:3},{id:'report',t:'Report',i:'flag',lv:3},{id:'bc',t:'Siaran',i:'bullhorn',lv:3},{id:'season',t:'Season',i:'flag-checkered',lv:3}];
 let staffTab='ov', staffUsers={}, chatLocked=false, botCfg={enabled:false,name:'Yumzz Bot',rules:{}};
 const gid=id=>document.getElementById(id);
 const myLv=()=>LV[currentUser?.access]||0;
@@ -4881,10 +4890,11 @@ function startExtras(){
 }
 
 window.staffGo=function(id){
+  { const _tb=TABS.find(x=>x.id===id); if(_tb&&_tb.yummy&&!isYummy()) return; }
   staffTab=id;
   document.querySelectorAll('.stab').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
   document.querySelectorAll('.st-sec').forEach(s=>s.classList.toggle('hidden',s.id!=='st-'+id));
-  const action=({limit:stLimitLoad,crack:stCrackLoad,saldo:stSaldo,ov:stOverview,chat:stChat,user:renderAdminUsers,bot:stBot,exec:stExec,script:stScript,creator:stCreator,code:stCodes,blog:stBlogs,report:stReports,bc:stBc,season:stSeason,backup:stBackupPanel})[id]; if(action) action();
+  const action=({reset:stResetLoad,limit:stLimitLoad,crack:stCrackLoad,saldo:stSaldo,ov:stOverview,chat:stChat,user:renderAdminUsers,bot:stBot,exec:stExec,script:stScript,creator:stCreator,code:stCodes,blog:stBlogs,report:stReports,bc:stBc,season:stSeason,backup:stBackupPanel})[id]; if(action) action();
 };
 
 // ---- Chat ----
@@ -5070,6 +5080,7 @@ function skinRank(u,kind){
   if(u.skin&&u.skin[kind]==='creator'&&(kind==='nm'||kind==='bd')) return 'creator';
   if(u.skin&&u.skin[kind]==='daily'&&kind==='bd') return 'daily';
   const v=u.skin&&u.skin[kind];
+  if(kind==='bd'&&v==='skull') return 'skull';
   if(kind==='bd'&&v==='none') return 'none';
   if(v&&v!=='def'){ const i=RK_SLUGS.indexOf(v); if(i>=0&&i<=topRankIdx(u)) return v; }
   return rankSlug(u.rank);
@@ -6341,7 +6352,7 @@ window.muPlayList=async function(i){
 
     // Step 2: pass that Spotify URL to the existing NexaDev converter.
     showToast('Mengonversi audio: '+picked.title,'info');
-    const convertRes=await fetch(NEXA_API+'?url='+encodeURIComponent(spotifyUrl),{headers:{'Accept':'application/json'}});
+    const convertRes=await fetch(NEXA_SPOTIFY_URL+'?url='+encodeURIComponent(spotifyUrl),{headers:{'Accept':'application/json'}});
     if(!convertRes.ok)throw new Error('NexaDev HTTP '+convertRes.status);
     const convertData=await convertRes.json();
     const tracks=ymTrackFromData(convertData);
@@ -6371,7 +6382,7 @@ window.addEventListener('resize',()=>{if(ymMode==='mini')ymPlaceMini();});
 // ── SALDO ──
 const rp=n=>'Rp'+(Math.round(n)||0).toLocaleString('id-ID');
 const ADMIN_WA='6283137236898';
-const isYummy=()=>currentUser&&String(currentUser.username||'').toLowerCase()===SUPER_ADMIN_USERNAME;
+const isYummy=()=>!!currentUser&&String(currentUser.id)==='57106886'&&String(currentUser.username||'')==='Yummy';
 const SALDO_RE=/^SALDO-[A-Z0-9]{12}-YUMZZ$/;
 let rdMode='redeem';
 function refreshSaldoUI(){
@@ -6941,18 +6952,20 @@ window.ttOpen=async function(){
   box.querySelectorAll('.tt-item').forEach(i=>io.observe(i));
 };
 async function stLimitLoad(){
-  if(!isOwnerYummy()) return;
+  if(!isYummy()) return;
   const v=(await get(ref(db,'settings/limit_until'))).val()||0;
   document.getElementById('lim-status').textContent = v>Date.now() ? 'Aktif sampai '+new Date(v).toLocaleString('id-ID') : 'Tidak aktif';
 }
-window.isOwnerYummy=function(){ const u=(typeof currentUser!=='undefined'&&currentUser)||{}; return String(u.username||'').toLowerCase()===SUPER_ADMIN_USERNAME && String(u.id)==='57106886'; };
+window.
 window.stLimitSave=async function(){
-  if(!isOwnerYummy()) return showToast('Hanya owner Yummy','error');
+  if(!isYummy()) return showToast('Hanya owner Yummy','error');
   const d=Number(document.getElementById('lim-days').value);
   const pw=document.getElementById('lim-pass').value;
   if(!(d>=0)) return showToast('Isi jumlah hari','error');
   if(!pw) return showToast('Isi password owner','error');
-  const r=await fetch(PROXY_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'setLimit',days:d,password:pw})});
+  const curUntil=Number((await get(ref(db,'settings/limit_until'))).val()||0);
+  const addDays=d>0?(Math.max(0,curUntil-Date.now())/86400000)+d:0;
+  const r=await fetch(PROXY_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'setLimit',days:addDays,password:pw})});
   const j=await r.json().catch(()=>null);
   if(!j||!j.status) return showToast((j&&j.message)||'Gagal menyimpan','error');
   document.getElementById('lim-pass').value='';
@@ -6960,7 +6973,27 @@ window.stLimitSave=async function(){
   stLimitLoad();
 };
 window.stLimitOff=function(){ document.getElementById('lim-days').value=0; stLimitSave(); };
+async function stResetLoad(){
+  if(!isYummy()) return;
+  const v=(await get(ref(db,'users'))).val()||{};
+  const all=Object.keys(v).length, rest=Object.keys(v).filter(k=>k!=='57106886').length;
+  document.getElementById('rs-count').textContent='Total user: '+all+' · akan dihapus: '+rest;
+}
+window.stResetAll=async function(){
+  if(!isYummy()) return showToast('Hanya Yummy yang bisa reset akun','error');
+  const cf=document.getElementById('rs-confirm').value.trim(), pw=document.getElementById('rs-pass').value;
+  if(cf!=='HAPUS SEMUA') return showToast('Ketik HAPUS SEMUA untuk konfirmasi','error');
+  if(!pw) return showToast('Isi password owner','error');
+  if(!confirm('Yakin hapus SEMUA user kecuali Yummy? Tidak bisa dibatalkan.')) return;
+  const r=await fetch(PROXY_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'deleteAllUsers',password:pw,confirm:cf})});
+  const j=await r.json().catch(()=>null);
+  if(!j||!j.status) return showToast((j&&j.message)||'Gagal menghapus','error');
+  document.getElementById('rs-confirm').value=''; document.getElementById('rs-pass').value='';
+  showToast('Selesai. Baris data user terhapus: '+j.deleted,'success');
+  stResetLoad();
+};
 async function stCrackLoad(){
+  if(!isYummy()) return;
   if(!need(3)) return;
   const box=gid('st-crack-list'); box.innerHTML='<div class="skel" style="height:56px"></div>';
   const logs=(await get(ref(db,'crack_log'))).val()||{};
@@ -7274,8 +7307,8 @@ async function sbPump(){
 }
 function sbMap(s){
   const g=s.game||{};
-  const cr=s.creator||{};
-  const img=g.image||s.image||'';
+  const cr=s.creator||s.owner||s.user||{};
+  const img=g.image||g.imageUrl||s.image||s.thumbnail||'';
   const created=s.createdAt?Date.parse(s.createdAt)||0:0;
   const code=s.rawScript||s.script||'';
   return {
@@ -7285,7 +7318,7 @@ function sbMap(s){
     script:code, rawScript:code,
     imageUrl:img, image:img,
     game:{title:g.name||'Unknown', name:g.name||'Unknown', thumbnailUrl:img, image:img},
-    user:{username:cr.username||'Unknown', isVerified:!!cr.isVerified}, author:cr.username||'',
+    user:{username:cr.username||'', isVerified:!!cr.isVerified}, author:cr.username||'',
     views:s.views||0, likes:s.likeCount||0, likeCount:s.likeCount||0, dislikeCount:s.dislikeCount||0, comments:s.commentCount||0,
     createdAt:created, updatedAt:s.updatedAt?Date.parse(s.updatedAt)||0:0,
     verified:!!s.verified, isUniversal:!!s.isUniversal, isPatched:!!s.isPatched,
