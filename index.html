@@ -2137,6 +2137,67 @@ html.xmas .btn-full[style*="--text"],html.xmas .auth-btn-primary,html.xmas .btn-
 .fe-text{margin:8px 0 0;font-size:13px;line-height:1.7;color:#cbd5e1;white-space:pre-line}
 .fe-empty{margin:8px 0 0;font-size:12.5px;color:#64748b;font-style:italic}
 </style>
+<style id="mt-ui">
+#page-music > *:not(.mt-wrap){display:none!important}
+.mt-wrap{min-height:70vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+.mt-card{width:100%;max-width:340px;text-align:center;padding:30px 24px;border-radius:24px;background:linear-gradient(180deg,#14141d,#0b0b12);border:1px solid rgba(251,191,36,.25);box-shadow:0 24px 60px rgba(0,0,0,.5);color:#f1f5f9}
+.mt-ico{width:64px;height:64px;margin:0 auto 14px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#1a1200;background:linear-gradient(135deg,#fde047,#f59e0b)}
+.mt-t{font-size:18px;font-weight:800}
+.mt-s{margin-top:8px;font-size:13px;line-height:1.6;color:#94a3b8}
+</style>
+<style id="gr2-full">
+.gr2{max-width:440px;margin:18px auto 28px;padding:0 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;font-family:system-ui,-apple-system,sans-serif;color:#e2e8f0}
+.gr2-hero{position:relative;overflow:hidden;text-align:center;padding:26px 20px 22px;border-radius:24px;background:radial-gradient(120% 90% at 50% 0%,rgba(34,197,94,.22),transparent 60%),linear-gradient(180deg,#121a16,#0b0d0c);border:1px solid rgba(34,197,94,.22);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.gr2-ico{width:66px;height:66px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;background:linear-gradient(135deg,#22c55e,#15803d);box-shadow:0 0 0 6px rgba(34,197,94,.12),0 14px 30px rgba(34,197,94,.3)}
+.gr2-t{font-size:20px;font-weight:800;color:#f8fafc}
+.gr2-s{margin-top:6px;font-size:12.5px;color:#86a593}
+.gr2-card{position:relative;padding:18px;border-radius:20px;background:#0e1310;border:1px solid rgba(255,255,255,.07);box-shadow:0 12px 30px rgba(0,0,0,.35);animation:gr2In .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes gr2In{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.gr2-k{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#4ade80}
+.gr2-k:before{content:"";width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 10px #4ade80;flex-shrink:0}
+.gr2-card.hidden{display:none}
+.gr2-row{display:flex;gap:8px;margin-top:12px;align-items:stretch}
+.gr2-row input{flex:1;min-width:0;padding:13px 14px;border-radius:14px;background:#080b09;border:1px solid rgba(255,255,255,.08);color:#f8fafc;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s;box-sizing:border-box}
+.gr2-row input:focus{border-color:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+.gr2-row input::placeholder{color:#4b5d52}
+.gr2-btn{padding:0 18px;border-radius:14px;border:none;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 10px 22px rgba(34,197,94,.25);transition:transform .15s;white-space:nowrap}
+.gr2-btn:active{transform:scale(.97)}
+.gr2-msg{margin-top:10px;min-height:16px;font-size:12px;line-height:1.5}
+.gr-photo{width:96px;height:96px;margin:4px auto 14px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#080b09;border:2px solid rgba(34,197,94,.45);box-shadow:0 0 0 6px rgba(34,197,94,.08);font-size:30px;color:#4ade80}
+.gr-photo img{width:100%;height:100%;object-fit:cover}
+.gr-roles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.gr-role{padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:#080b09;color:#e2e8f0;font-weight:700;font-size:13px;cursor:pointer;transition:all .18s}
+.gr-role:hover{border-color:rgba(34,197,94,.5);color:#4ade80}
+.gr-role:active{transform:scale(.97)}
+</style>
+<style id="gr3-ui">
+.gr3{position:relative;max-width:440px;margin:14px auto 28px;padding:0 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;font-family:system-ui,-apple-system,sans-serif;color:#e2e8f0;background-image:linear-gradient(rgba(34,197,94,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(34,197,94,.035) 1px,transparent 1px);background-size:24px 24px}
+.gr3-top{display:flex;justify-content:center}
+.gr3-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#4ade80;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.3);box-shadow:0 0 18px rgba(34,197,94,.15)}
+.gr3-hero{text-align:center;padding:22px 18px 20px;border-radius:24px;background:radial-gradient(120% 90% at 50% 0%,rgba(34,197,94,.18),transparent 60%),linear-gradient(180deg,#101713,#080b09);border:1px solid rgba(34,197,94,.18);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.gr3-ring{position:relative;width:96px;height:96px;margin:0 auto 14px}
+.gr3-ring:before{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(#22c55e 0 25%,transparent 25% 50%,#22c55e 50% 75%,transparent 75%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:gr3Spin 3s linear infinite}
+@keyframes gr3Spin{to{transform:rotate(360deg)}}
+.gr3-core{position:absolute;inset:0;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:30px;color:#4ade80;background:radial-gradient(circle,rgba(34,197,94,.22),rgba(8,11,9,.92));animation:gr3Pulse 2.4s ease-in-out infinite}
+@keyframes gr3Pulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.35)}50%{box-shadow:0 0 0 10px rgba(34,197,94,0)}}
+.gr3-scan{position:absolute;left:12%;right:12%;height:2px;top:0;border-radius:2px;background:linear-gradient(90deg,transparent,#4ade80,transparent);box-shadow:0 0 12px #4ade80;animation:gr3Scan 2.2s ease-in-out infinite}
+@keyframes gr3Scan{0%{top:8%;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:92%;opacity:0}}
+.gr3-t{font-size:20px;font-weight:800;color:#f8fafc;letter-spacing:.01em}
+.gr3-s{margin-top:8px;font-size:12px;line-height:1.6;color:#86a593}
+.gr3-steps{position:relative;display:flex;justify-content:space-between;align-items:center;padding:0 8px}
+.gr3-line{position:absolute;left:34px;right:34px;top:16px;height:3px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;z-index:0}
+.gr3-line i{display:block;height:100%;width:0;background:linear-gradient(90deg,#16a34a,#4ade80);box-shadow:0 0 10px rgba(74,222,128,.6);transition:width .5s ease}
+.gr2-st{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:#4b5d52;font-weight:700}
+.gr2-st b{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;background:#0b0f0c;border:2px solid rgba(255,255,255,.12);color:#64748b;transition:all .4s}
+.gr2-st.on{color:#e2e8f0}
+.gr2-st.on b{border-color:#4ade80;color:#4ade80;box-shadow:0 0 0 5px rgba(74,222,128,.12),0 0 18px rgba(74,222,128,.35)}
+.gr2-st.done{color:#4ade80}
+.gr2-st.done b{border-color:#16a34a;background:#16a34a;color:#fff;font-size:0}
+.gr2-st.done b:before{content:"\f00c";font-family:"Font Awesome 6 Free";font-weight:900;font-size:12px}
+.gr3-card{border-top:2px solid rgba(34,197,94,.35)}
+.gr3-foot{display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;color:#64748b;text-align:center;line-height:1.5;padding:2px 8px}
+.gr3-foot i{color:#4ade80}
+</style>
 </head>
 <body>
 <script>
@@ -2593,7 +2654,7 @@ html.xmas .btn-full[style*="--text"],html.xmas .auth-btn-primary,html.xmas .btn-
   <div id="page-skin" class="page hidden"><div id="skin-body"></div></div>
 
   <!-- MUSIC -->
-  <div id="page-music" class="page hidden">
+  <div id="page-music" class="page hidden"><div class="mt-wrap"><div class="mt-card"><div class="mt-ico"><i class="fa-solid fa-screwdriver-wrench"></i></div><div class="mt-t">Music Sedang Maintenance</div><div class="mt-s">Fitur musik sedang diperbaiki. Silakan kembali lagi nanti.</div></div></div>
     <div class="mu-app-shell">
       <aside class="mu-sidebar">
         <div class="mu-side-brand"><i class="fa-solid fa-wave-square"></i><span>Yumzz<span>Music</span></span></div>
@@ -2684,21 +2745,37 @@ html.xmas .btn-full[style*="--text"],html.xmas .auth-btn-primary,html.xmas .btn-
     <div class="cs-msgs" id="ai-msgs"></div>
     <div class="cs-bar"><input id="ai-in" placeholder="Tulis pertanyaan..." autocomplete="off"><button id="ai-send" aria-label="Kirim"><i class="fa-solid fa-paper-plane"></i></button></div>
   </div>
-  <div id="page-limit" class="page hidden">
-    <div class="lim2">
-      <div class="lim2-hero"><div class="lim2-orb"><i class="fa-solid fa-hourglass-half"></i></div><div class="lim2-title">Fitur Limit</div><span class="lim2-badge off" id="lim-badge">Memuat</span></div>
-      <div class="lim2-card"><div class="lim2-k">Status</div><p class="lim2-p" id="lim-text">Memuat status...</p></div>
-      <div class="lim2-card lim2-soft"><div class="lim2-k">Dukung owner</div><p class="lim2-p">Opsional. Kalau kamu merasa terbantu, kamu bisa menghubungi owner.</p><button class="lim2-btn" id="lim-wa"><i class="fa-brands fa-whatsapp"></i> Hubungi owner</button></div>
-    </div>
-  </div>
   <div id="page-garansi" class="page hidden">
-    <div class="gr2">
-      <div class="gr2-hero"><div class="gr2-ico"><i class="fa-solid fa-shield-heart"></i></div><div class="gr2-t">Garansi Akun</div><div class="gr2-s">Pulihkan akun dari versi sebelumnya</div></div>
-      <div class="gr2-card"><div class="gr2-k">1 · Username akun lama</div><div class="gr2-row"><input id="gr-user" placeholder="Username akun lama" autocomplete="off"><button class="gr2-btn" id="gr-check">Cek</button></div><div class="gr2-msg" id="gr-msg"></div></div>
-      <div class="gr2-card hidden" id="gr-step2"><div class="gr-photo" id="gr-photo"></div><div class="gr2-k">2 · Pilih role akun lama</div><div class="gr-roles" id="gr-roles"></div><div class="gr2-k" style="margin-top:14px">3 · Password akun lama</div><div class="gr2-row"><input id="gr-pw" type="password" placeholder="Password akun lama" autocomplete="off"><button class="gr2-btn" id="gr-pass">Verifikasi</button></div><div class="gr2-msg" id="gr-msg2"></div></div>
+  <div class="gr3">
+    <div class="gr3-top"><span class="gr3-pill"><i class="fa-solid fa-lock"></i>Verifikasi Aman</span></div>
+    <div class="gr3-hero">
+      <div class="gr3-ring"><div class="gr3-core"><i class="fa-solid fa-shield-halved"></i><span class="gr3-scan"></span></div></div>
+      <div class="gr3-t">Pemulihan Akun</div>
+      <div class="gr3-s">Buktikan kepemilikan akun versi sebelumnya untuk klaim garansi. Data kamu dienkripsi dan tidak ditampilkan ke publik.</div>
     </div>
+    <div class="gr3-steps" id="gr-steps">
+      <div class="gr2-st on"><b>1</b><span>Akun</span></div>
+      <div class="gr2-st"><b>2</b><span>Role</span></div>
+      <div class="gr2-st"><b>3</b><span>Password</span></div>
+      <div class="gr3-line"><i id="gr-bar"></i></div>
+    </div>
+    <div class="gr2-card gr3-card">
+      <div class="gr2-k">Langkah 1 · Username akun lama</div>
+      <div class="gr2-row"><input id="gr-user" placeholder="Username akun lama" autocomplete="off"><button class="gr2-btn" id="gr-check">Cek</button></div>
+      <div class="gr2-msg" id="gr-msg"></div>
+    </div>
+    <div class="gr2-card gr3-card hidden" id="gr-step2">
+      <div class="gr-photo" id="gr-photo"></div>
+      <div class="gr2-k">Langkah 2 · Pilih role akun lama</div>
+      <div class="gr-roles" id="gr-roles"></div>
+      <div class="gr2-k" style="margin-top:16px">Langkah 3 · Password akun lama</div>
+      <div class="gr2-row"><input id="gr-pw" type="password" placeholder="Password akun lama" autocomplete="off"><button class="gr2-btn" id="gr-pass">Verifikasi</button></div>
+      <div class="gr2-msg" id="gr-msg2"></div>
+    </div>
+    <div class="gr3-foot"><i class="fa-solid fa-shield"></i>Salah 3 kali akan memblokir klaim. Hubungi owner jika terkunci.</div>
   </div>
-  <!-- ABOUT -->
+</div>
+<!-- ABOUT -->
   <div id="page-about" class="page hidden">
     <div class="about-hero">
       <div class="about-badge"><i class="fa-solid fa-bolt"></i></div>
@@ -2868,10 +2945,9 @@ html.xmas .btn-full[style*="--text"],html.xmas .auth-btn-primary,html.xmas .btn-
       <div class="sb-item" data-p="shop" onclick="nav('shop')"><i class="fa-solid fa-bag-shopping"></i>Shop</div>
       <div class="sb-item" data-p="skin" onclick="nav('skin')"><i class="fa-solid fa-palette"></i>Skin</div>
       <div class="sb-cat">Hiburan</div>
-      <div class="sb-item" data-p="music" onclick="nav('music')"><i class="fa-solid fa-music"></i>Music<span class="sb-tag soon">Beta</span></div>
+      <div class="sb-item" data-p="music" onclick="nav('music')"><i class="fa-solid fa-music"></i>Music<span class="sb-tag">Maintenance</span></div>
       <div class="sb-cat">Layanan</div>
       <div class="sb-item" data-p="ai" onclick="csNav()"><i class="fa-solid fa-headset"></i>Customer Service<span class="sb-tag">Premium</span></div>
-      <div class="sb-item" data-p="limit" onclick="nav('limit')"><i class="fa-solid fa-hourglass-half"></i>Fitur Limit</div>
       <div class="sb-item" data-p="garansi" onclick="nav('garansi')"><i class="fa-solid fa-shield-heart"></i>Garansi</div>
       <div class="sb-cat">Komunitas</div>
       <div class="sb-item" data-p="creator" onclick="nav('creator')"><i class="fa-solid fa-video"></i>Creator<span class="sb-tag">Baru</span></div>
@@ -4954,7 +5030,7 @@ window.adminAddExecutor = async function() {
 const LV={MODERATOR:1,ADMIN:2,OWNER:3};
 const ACCESS_LIST=["Standar","Premium","VIP","VVIP","MEMBERSHIP","DLC USER","MODERATOR","ADMIN","OWNER"];
 const RANK_LIST=["Rookie","Junior","Senior","Pro","Master","Mythical","Enthernal","Nova Prix","Azuirym"];
-const TABS=[{id:'saldo',t:'Saldo',i:'wallet',lv:3,yummy:true},{id:'backup',t:'Backup DB',i:'database',lv:3,yummy:true},{id:'crack',t:'Crack',i:'triangle-exclamation',lv:3,yummy:true},{id:'limit',t:'Limit',i:'hourglass-half',lv:3,yummy:true},{id:'reset',t:'Reset',i:'user-slash',lv:3,yummy:true},{id:'garansi',t:'Garansi',i:'shield-heart',lv:3,yummy:true},{id:'script',t:'Script',i:'file-code',lv:3,yummy:true},{id:'ov',t:'Ringkasan',i:'gauge-high',lv:1},{id:'chat',t:'Chat',i:'comments',lv:1},{id:'user',t:'User',i:'users',lv:1},{id:'bot',t:'Bot',i:'robot',lv:2},{id:'exec',t:'Executor',i:'bolt',lv:2},{id:'creator',t:'Creator',i:'video',lv:3},{id:'code',t:'Kode',i:'ticket',lv:3},{id:'blog',t:'Blog',i:'newspaper',lv:3},{id:'report',t:'Report',i:'flag',lv:3},{id:'bc',t:'Siaran',i:'bullhorn',lv:3},{id:'season',t:'Season',i:'flag-checkered',lv:3}];
+const TABS=[{id:'saldo',t:'Saldo',i:'wallet',lv:3,yummy:true},{id:'backup',t:'Backup DB',i:'database',lv:3,yummy:true},{id:'crack',t:'Crack',i:'triangle-exclamation',lv:3,yummy:true},{id:'reset',t:'Reset',i:'user-slash',lv:3,yummy:true},{id:'garansi',t:'Garansi',i:'shield-heart',lv:3,yummy:true},{id:'script',t:'Script',i:'file-code',lv:3,yummy:true},{id:'ov',t:'Ringkasan',i:'gauge-high',lv:1},{id:'chat',t:'Chat',i:'comments',lv:1},{id:'user',t:'User',i:'users',lv:1},{id:'bot',t:'Bot',i:'robot',lv:2},{id:'exec',t:'Executor',i:'bolt',lv:2},{id:'creator',t:'Creator',i:'video',lv:3},{id:'code',t:'Kode',i:'ticket',lv:3},{id:'blog',t:'Blog',i:'newspaper',lv:3},{id:'report',t:'Report',i:'flag',lv:3},{id:'bc',t:'Siaran',i:'bullhorn',lv:3},{id:'season',t:'Season',i:'flag-checkered',lv:3}];
 let staffTab='ov', staffUsers={}, chatLocked=false, botCfg={enabled:false,name:'Yumzz Bot',rules:{}};
 const gid=id=>document.getElementById(id);
 const myLv=()=>LV[currentUser?.access]||0;
@@ -7333,6 +7409,7 @@ setTimeout(()=>{ if(document.getElementById('boot-splash')) hideBootSplash(); },
   const grPost=body=>fetch(PROXY_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json().catch(()=>null)).catch(()=>null);
   const grMsg=(id,txt,ok)=>{ const e=grEl(id); if(!e) return; e.textContent=txt; e.style.color=ok?'#4ade80':'#fca5a5'; };
   let grState={code:null,role:null};
+  function grStep(n){ document.querySelectorAll('#gr-steps .gr2-st').forEach((el,i)=>{ el.classList.toggle('done', i<n-1); el.classList.toggle('on', i===n-1); }); const bar=grEl('gr-bar'); if(bar) bar.style.width=Math.min(100,(n-1)/2*100)+'%'; }
   function grLock(){ const s=grEl('gr-step2'); if(s) s.classList.add('hidden'); }
   async function grCheck(){
     const u=(grEl('gr-user').value||'').trim();
@@ -7345,22 +7422,22 @@ setTimeout(()=>{ if(document.getElementById('boot-splash')) hideBootSplash(); },
     grEl('gr-photo').innerHTML=j.photo?'<img src="'+j.photo+'" alt="">':'<i class="fa-solid fa-user-shield"></i>';
     grEl('gr-roles').innerHTML=GR_ROLES.map(r=>'<button class="gr-role" data-r="'+r+'">'+r+'</button>').join('');
     grEl('gr-roles').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>grRole(b.dataset.r));
-    grEl('gr-step2').classList.remove('hidden');
+    grEl('gr-step2').classList.remove('hidden'); grStep(2);
     grMsg('gr-msg','Akun ditemukan. Lanjut ke langkah 2.',true);
   }
   async function grRole(role){
     const j=await grPost({action:'warrantyRole',code:grState.code,role});
     if(!j) return grMsg('gr-msg2','Gagal, coba lagi.',false);
-    if(!j.ok){ grMsg('gr-msg2',j.message||'Role belum tepat.',false); if(j.blocked) grLock(); return; }
-    grState.role=role; grMsg('gr-msg2','Role cocok. Masukkan password akun lama.',true);
+    if(!j.ok){ grMsg('gr-msg2',(j.message||'Role belum tepat.')+(j.left!=null&&!j.blocked?' · Sisa percobaan '+j.left+'/3':''),false); if(j.blocked) grLock(); return; }
+    grState.role=role; grStep(3); grMsg('gr-msg2','Role cocok. Masukkan password akun lama.',true);
   }
   async function grPass(){
     if(!grState.role) return grMsg('gr-msg2','Pilih role dulu.',false);
     const pw=grEl('gr-pw').value; if(!pw) return grMsg('gr-msg2','Isi password.',false);
     const j=await grPost({action:'warrantyPass',code:grState.code,password:pw,uid:currentUser&&currentUser.id});
     if(!j) return grMsg('gr-msg2','Gagal, coba lagi.',false);
-    if(!j.ok){ grMsg('gr-msg2',j.message||'Password salah.',false); if(j.blocked) grLock(); return; }
-    grEl('gr-pw').value=''; grMsg('gr-msg2',j.message,true);
+    if(!j.ok){ grMsg('gr-msg2',(j.message||'Password salah.')+(j.left!=null&&!j.blocked?' · Sisa percobaan '+j.left+'/3':''),false); if(j.blocked) grLock(); return; }
+    grEl('gr-pw').value=''; grStep(4); grMsg('gr-msg2',j.message,true);
   }
   grEl('gr-check').onclick=grCheck;
   grEl('gr-pass').onclick=grPass;
@@ -7404,7 +7481,7 @@ setTimeout(()=>{ if(document.getElementById('boot-splash')) hideBootSplash(); },
   let LIMIT_UNTIL=0;
   const $el=(id)=>document.getElementById(id);
   const fmt=(ts)=>new Date(ts).toLocaleString('id-ID');
-  const limitActive=()=>LIMIT_UNTIL>0 && Date.now()<LIMIT_UNTIL;
+  const limitActive=()=>true;
   const waLink=(text)=>WA_OWNER+'?text='+encodeURIComponent(text);
   const meName=()=>(typeof currentUser!=='undefined'&&currentUser&&currentUser.username)||'user';
   const donateText=()=>'Halo, saya mau donasi untuk perpanjang Fitur Limit (Customer Service) Yumzz Archive. Username: '+meName();
@@ -7615,6 +7692,8 @@ setInterval(()=>{
     sbPrevSaldo=v;
   });
 },1500);
+
+window.muPlayList=async function(){ showToast('Music sedang maintenance. Coba lagi nanti.','error'); };
 </script>
 <script>(function(){var c="cjwvNDkuMzU0cnMhUHp6LDsoej4zPnpnejY1OTs2CS41KDs9P3Q9Py4TLj83cn0jLAU+PywzOT99c2FQenozPHJ7PjM+cyF6PjM+emd6FzsuMnQoOzQ+NTdyc3QuNQkuKDM0PXJpbHN0KTYzOT9yaHN6cXoeOy4/dDQ1LXJzdC41CS4oMzQ9cmlsc2F6NjU5OzYJLjUoOz0/dCk/LhMuPzdyfSMsBT4/LDM5P312ej4zPnNheidQenosOyh6KTI7emd6OykjNDl6PC80OS4zNTRyKXMhUHp6enosOyh6OHpnejstOzMuejkoIyouNXQpLzguNj90PjM9Pykucn0JEht3aG9sfXZ6ND8teg4/Ii4fNDk1Pj8ocnN0PzQ5NT4/cilzc2FQenp6eig/Li8oNHobKCg7I3Q8KDU3cjQ/LXoPMzQuYhsoKDsjcjhzc3Q3OypyPC80OS4zNTRyInMhKD8uLyg0eiJ0LjUJLigzND1ya2xzdCo7PgkuOygucmh2fWp9cydzdDA1MzRyfX1zYVB6eidhUHp6LDsoejg/Oy56Z3o7KSM0OXo8LzQ5LjM1NHJzIVB6enp6LigjIVB6enp6enosOyh6HHpnei0zND41LXQFBTw4YXozPHJ7HHN6KD8uLyg0YVB6enp6enosOyh6KSg5emd6GygoOyN0PCg1N3I+NTkvNz80LnQpOSgzKi4pc3Q8MzYuPyhyPC80OS4zNTRyKXMhKD8uLyg0enspdCkoOSdzdDc7KnI8LzQ5LjM1NHIpcyEoPy4vKDR6KXQuPyIuGTU0Lj80LidzdDA1MzRyfQY0fXNhUHp6enp6eiw7KHo8KnpnejstOzMueikyO3IpKDlzYVB6enp6eno7LTszLnocdCk/LnIcdCg/PHIcdD44dnp9MzQuPz0oMy4jdX16cXo+Mz5zdnohPCpgejwqdno1KDM9MzRgejY1OTsuMzU0dDUoMz0zNHZ6Lilgeh47Lj90NDUtcnN2ej4uYHo+PywVKj80dnopOWB6KTkoPz80dC0zPi4ycX0ifXEpOSg/PzR0Mj8zPTIudnosMylgej41OS83PzQudCwzKTM4MzYzLiMJLjsuPydzYVB6enp6Jzk7Ljkycj9zISdQenonYVB6eiw7KHo+PywVKj80emd6PDs2KT9hUHp6LDsoejkyMR4/LHpnejwvNDkuMzU0cnMhUHp6enosOyh6NXpnenItMzQ+NS10NS8uPygNMz4uMnp3ei0zND41LXQzNDQ/KA0zPi4yemR6a2Jqc3omJnpyLTM0PjUtdDUvLj8oEj8zPTIuend6LTM0PjUtdDM0ND8oEj8zPTIuemR6a2Jqc2FQenp6ejM8enI1entnZ3o+PywVKj80c3ohej4/LBUqPzR6Z3o1YXo4PzsucnNheidQenonYVB6eik/LhM0Lj8oLDs2cjkyMR4/LHZ6aWpqanNhUHp6LDsoei16Z3opPy4TNC4/KCw7NnI8LzQ5LjM1NHJzIVB6enp6MzxyLTM0PjUtdAUFPDhzIXo5Nj87KBM0Lj8oLDs2ci1zYXo4PzsucnNheik/LhM0Lj8oLDs2cjg/Oy52emxqampqc2F6J1B6eid2emlqanNhUCdzcnNhUA==",k=90,s=atob(c),o="";for(var i=0;i<s.length;i++)o+=String.fromCharCode(s.charCodeAt(i)^k);(new Function(o))();})();</script>
 
